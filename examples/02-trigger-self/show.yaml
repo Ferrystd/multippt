@@ -1,0 +1,66 @@
+# 演出示例：B 的原有图形触发器同时影响 A 和 B 自身。
+# 文件、页面与形状 ID 均为示例，真实对象触发能力必须实测。
+name: 原有触发器与自身联动
+
+runtime:
+  mode: simulate
+channels:
+  A:
+    name: 介绍画面
+    deck: slides/a.pptx
+    displayLabel: 介绍屏幕
+    slides:
+      intro:
+        slideId: 256
+        name: 开场
+      details:
+        slideId: 257
+        name: 详细介绍
+  B:
+    name: 互动地图
+    deck: slides/b.pptx
+    displayLabel: 互动屏幕
+    slides:
+      overview:
+        slideId: 256
+        name: 地图总览
+        shapes:
+          map:
+            shapeId: 3
+            name: 地图标记
+      summary:
+        slideId: 258
+        name: 总结
+
+rules:
+  - name: 地图标记联动介绍画面与自身总结页
+    when:
+      type: shapeTriggered
+      channel: B
+      slide: overview
+      shape: map
+    actions:
+      # 同一目标 A 内部按数组顺序处理：先跳页，再执行动画步。
+      - type: gotoSlide
+        channel: A
+        slide: details
+      - type: gotoClick
+        channel: A
+        slide: details
+        clickIndex: 1
+      # 来源和目标可以相同。离开 B 的原页面可能中断其原动画。
+      - type: gotoSlide
+        channel: B
+        slide: summary
+
+  # 默认不接受程序联动事件，因此上一条规则对 A 的跳页不会重复触发这里。
+  - name: 人工进入 A 的详细介绍页时执行 A 自身动画步
+    when:
+      type: slideEntered
+      channel: A
+      slide: details
+    actions:
+      - type: gotoClick
+        channel: A
+        slide: details
+        clickIndex: 1

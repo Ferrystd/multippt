@@ -1,0 +1,54 @@
+# 演出示例：A 与 B 都可以发出联动，没有固定主控。
+# slides/*.pptx 尚未提供，页面 ID 是演示值；先模拟运行。
+# 选择 WPS 仅表达放映意图，实际兼容能力尚待验证。
+name: 双向页面联动
+
+engine: wps
+runtime:
+  mode: simulate
+channels:
+  A:
+    name: 左侧内容
+    deck: slides/a.pptx
+    displayLabel: 左侧屏幕
+    slides:
+      intro:
+        slideId: 256
+        name: 开场
+      details:
+        slideId: 257
+        name: 详细介绍
+  B:
+    name: 右侧内容
+    deck: slides/b.pptx
+    displayLabel: 右侧屏幕
+    slides:
+      intro:
+        slideId: 256
+        name: 开场
+      details:
+        slideId: 257
+        name: 补充信息
+
+rules:
+  - name: A 进入详细介绍时，让仍在开场的 B 展示补充信息
+    when:
+      type: slideEntered
+      channel: A
+      slide: details
+    conditions:
+      - channel: B
+        slide: intro
+    actions:
+      - type: gotoSlide
+        channel: B
+        slide: details
+  - name: B 回到开场时，让 A 也回到开场
+    when:
+      type: slideEntered
+      channel: B
+      slide: intro
+    actions:
+      - type: gotoSlide
+        channel: A
+        slide: intro

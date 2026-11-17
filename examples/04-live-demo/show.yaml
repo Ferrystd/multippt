@@ -1,0 +1,41 @@
+# Native rehearsal tiles only window shows on their selected displays.
+# The demo explicitly selects window2; omitted playback fields keep PPT settings.
+# Add displayId only when overriding the PPT screen selection.
+name: Native PowerPoint demo
+runtime:
+  mode: rehearsal
+  # Optional paths below are relative to this YAML file:
+  # script: rehearsal.txt
+  # log: logs/rehearsal.log
+channels:
+  A:
+    deck: slides/a.pptx
+    playback:
+      showType: window2
+    slides:
+      ready: {slideId: 256}
+      linked: {slideId: 257}
+      back: {slideId: 258}
+  B:
+    deck: slides/b.pptx
+    playback:
+      showType: window2
+    slides:
+      ready: {slideId: 256}
+      linked: {slideId: 257}
+      back: {slideId: 258}
+rules:
+  - name: A enters linked, B follows
+    when: {type: slideEntered, channel: A, slide: linked}
+    actions:
+      - {type: gotoSlide, channel: B, slide: linked}
+      - {type: gotoClick, channel: B, slide: linked, clickIndex: 1}
+  - name: B enters back, A returns
+    when: {type: slideEntered, channel: B, slide: back}
+    actions:
+      - {type: gotoSlide, channel: A, slide: ready}
+  - name: A enters back, reset both channels
+    when: {type: slideEntered, channel: A, slide: back}
+    actions:
+      - {type: gotoSlide, channel: A, slide: ready}
+      - {type: gotoSlide, channel: B, slide: ready}

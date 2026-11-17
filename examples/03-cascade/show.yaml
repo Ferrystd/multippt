@@ -1,0 +1,91 @@
+# 连续联动与防环示例：A -> B -> C -> A -> A。
+# 开始时三路都在 idle，联动就绪后人工使 A 进入 cue。
+# 最后一条规则让 A 再次进入 cue，第一条规则已在本链运行过，必须停止重入。
+# 样例文件与页面 ID 尚未绑定真实 PPT；这里只定义验收场景。
+name: 三屏连续联动与防环
+
+runtime:
+  mode: simulate
+channels:
+  A:
+    name: A 屏
+    deck: slides/a.pptx
+    displayLabel: A 展示屏
+    slides:
+      idle:
+        slideId: 256
+        name: 等待
+      cue:
+        slideId: 257
+        name: 展示
+  B:
+    name: B 屏
+    deck: slides/b.pptx
+    displayLabel: B 展示屏
+    slides:
+      idle:
+        slideId: 256
+        name: 等待
+      cue:
+        slideId: 257
+        name: 展示
+  C:
+    name: C 屏
+    deck: slides/c.pptx
+    displayLabel: C 展示屏
+    slides:
+      idle:
+        slideId: 256
+        name: 等待
+      cue:
+        slideId: 257
+        name: 展示
+
+rules:
+  - name: A 展示带动 B
+    acceptLinkedEvents: true
+    when:
+      type: slideEntered
+      channel: A
+      slide: cue
+    actions:
+      - type: gotoSlide
+        channel: B
+        slide: cue
+        resetAnimations: false
+
+  - name: B 展示带动 C
+    acceptLinkedEvents: true
+    when:
+      type: slideEntered
+      channel: B
+      slide: cue
+    actions:
+      - type: gotoSlide
+        channel: C
+        slide: cue
+        resetAnimations: false
+
+  - name: C 展示使 A 回到等待
+    acceptLinkedEvents: true
+    when:
+      type: slideEntered
+      channel: C
+      slide: cue
+    actions:
+      - type: gotoSlide
+        channel: A
+        slide: idle
+        resetAnimations: false
+
+  - name: A 等待时影响自身
+    acceptLinkedEvents: true
+    when:
+      type: slideEntered
+      channel: A
+      slide: idle
+    actions:
+      - type: gotoSlide
+        channel: A
+        slide: cue
+        resetAnimations: false

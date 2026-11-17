@@ -1,0 +1,252 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:multippt:show
+title: MultiPPT 演出配置
+description: 对等通道的联动定义。结构通过后仍需引用、资源与运行能力校验。
+type: object
+additionalProperties: false
+required:
+- channels
+- rules
+properties:
+  name:
+    type: string
+    minLength: 1
+  engine:
+    enum:
+    - powerpoint
+    - wps
+    default: powerpoint
+  runtime:
+    type: object
+    additionalProperties: false
+    properties:
+      mode:
+        enum:
+        - normal
+        - rehearsal
+        - simulate
+        default: normal
+      script:
+        $ref: '#/$defs/localPath'
+      log:
+        $ref: '#/$defs/localPath'
+  channels:
+    type: object
+    minProperties: 1
+    propertyNames:
+      $ref: '#/$defs/id'
+    additionalProperties:
+      $ref: '#/$defs/channel'
+  rules:
+    type: array
+    items:
+      $ref: '#/$defs/rule'
+$defs:
+  localPath:
+    type: string
+    minLength: 1
+    description: 相对本配置文件所在目录的路径，或完整 Windows 绝对路径；路径规则另作语义校验。
+  id:
+    type: string
+    pattern: ^[A-Za-z][A-Za-z0-9_-]*$
+  shape:
+    type: object
+    additionalProperties: false
+    required:
+    - shapeId
+    properties:
+      shapeId:
+        type: integer
+        minimum: 1
+      name:
+        type: string
+        minLength: 1
+  slide:
+    type: object
+    additionalProperties: false
+    required:
+    - slideId
+    properties:
+      slideId:
+        type: integer
+        minimum: 1
+      name:
+        type: string
+        minLength: 1
+      shapes:
+        type: object
+        propertyNames:
+          $ref: '#/$defs/id'
+        additionalProperties:
+          $ref: '#/$defs/shape'
+  channel:
+    type: object
+    additionalProperties: false
+    required:
+    - deck
+    - slides
+    properties:
+      name:
+        type: string
+        minLength: 1
+      deck:
+        type: string
+        minLength: 1
+        pattern: \.[pP][pP][tT][xX]$
+        description: 相对本配置文件所在目录的路径，或完整 Windows 绝对路径；路径规则另作语义校验。
+      displayId:
+        type: string
+        minLength: 1
+        description: 省略时使用 PPT 的放映屏幕设置；窗口放映允许多个通道使用同一屏幕。
+      displayLabel:
+        type: string
+        minLength: 1
+      engine:
+        enum:
+        - powerpoint
+        - wps
+        description: 省略时继承演出根级 engine。
+      playback:
+        $ref: '#/$defs/playback'
+      slides:
+        type: object
+        minProperties: 1
+        propertyNames:
+          $ref: '#/$defs/id'
+        additionalProperties:
+          $ref: '#/$defs/slide'
+  playback:
+    type: object
+    additionalProperties: false
+    description: 仅覆盖明确填写的设置；省略项保持 PPT 原设置。
+    properties:
+      showType:
+        enum:
+        - speaker
+        - window
+        - kiosk
+        - window2
+      loop:
+        type: boolean
+      timings:
+        type: boolean
+      animations:
+        type: boolean
+      narration:
+        type: boolean
+      presenterView:
+        type: boolean
+      scrollbar:
+        type: boolean
+  slideEvent:
+    type: object
+    additionalProperties: false
+    required:
+    - type
+    - channel
+    - slide
+    properties:
+      type:
+        const: slideEntered
+      channel:
+        $ref: '#/$defs/id'
+      slide:
+        $ref: '#/$defs/id'
+  shapeEvent:
+    type: object
+    additionalProperties: false
+    required:
+    - type
+    - channel
+    - slide
+    - shape
+    properties:
+      type:
+        const: shapeTriggered
+      channel:
+        $ref: '#/$defs/id'
+      slide:
+        $ref: '#/$defs/id'
+      shape:
+        $ref: '#/$defs/id'
+  condition:
+    type: object
+    additionalProperties: false
+    required:
+    - channel
+    - slide
+    properties:
+      channel:
+        $ref: '#/$defs/id'
+      slide:
+        $ref: '#/$defs/id'
+  gotoSlide:
+    type: object
+    additionalProperties: false
+    required:
+    - type
+    - channel
+    - slide
+    properties:
+      type:
+        const: gotoSlide
+      channel:
+        $ref: '#/$defs/id'
+      slide:
+        $ref: '#/$defs/id'
+      resetAnimations:
+        type: boolean
+        default: true
+  gotoClick:
+    type: object
+    additionalProperties: false
+    required:
+    - type
+    - channel
+    - slide
+    - clickIndex
+    properties:
+      type:
+        const: gotoClick
+      channel:
+        $ref: '#/$defs/id'
+      slide:
+        $ref: '#/$defs/id'
+      clickIndex:
+        type: integer
+        minimum: 1
+  rule:
+    type: object
+    additionalProperties: false
+    required:
+    - when
+    - actions
+    properties:
+      name:
+        type: string
+        minLength: 1
+      enabled:
+        type: boolean
+        default: true
+      priority:
+        type: integer
+        default: 0
+      acceptLinkedEvents:
+        type: boolean
+        default: false
+      when:
+        oneOf:
+        - $ref: '#/$defs/slideEvent'
+        - $ref: '#/$defs/shapeEvent'
+      conditions:
+        type: array
+        items:
+          $ref: '#/$defs/condition'
+        default: []
+      actions:
+        type: array
+        minItems: 1
+        items:
+          oneOf:
+          - $ref: '#/$defs/gotoSlide'
+          - $ref: '#/$defs/gotoClick'

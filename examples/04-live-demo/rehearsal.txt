@@ -1,0 +1,19 @@
+# These are terminal commands, not another configuration file.
+status
+wait 1
+goto A linked
+wait 1
+status
+goto B back
+wait 1
+status
+pause
+goto A back
+wait 1
+status
+resume
+goto A ready
+goto A back
+wait 1
+status
+quit

@@ -1,0 +1,24 @@
+# 最简演出：A 进入 details 时，B 跳到自己的 details。
+# 未附实际 PPT，先模拟运行；真实运行前替换文件与页面 ID。不设置固定主控。
+runtime:
+  mode: simulate
+channels:
+  A:
+    deck: slides/a.pptx
+    slides:
+      details:
+        slideId: 257
+  B:
+    deck: slides/b.pptx
+    slides:
+      details:
+        slideId: 257
+rules:
+  - when:
+      type: slideEntered
+      channel: A
+      slide: details
+    actions:
+      - type: gotoSlide
+        channel: B
+        slide: details

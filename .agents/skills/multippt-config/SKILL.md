@@ -9,7 +9,7 @@ description: 为 MultiPPT 编写、修改或审查单份 YAML 演出配置，将
 
 ## 先定位现行契约
 
-优先使用当前工作区的 MultiPPT 仓库。在仓库内使用本技能时，仓库根目录为本技能目录的上两级；安装到个人技能目录后，应使用用户指定的 MultiPPT 检出目录，不依赖特定电脑的绝对路径。
+从本技能所在的 MultiPPT 仓库根目录读取项目文件。技能目录位于 `.agents/skills/multippt-config/`。
 
 编写前读取 `schemas/multippt-show.schema.yaml` 和 `docs/configuration.md`，涉及原生播放能力时再读 `docs/usage.md`。文档与实际行为有矛盾时，检查 `multippt/powerpoint.py`、`multippt/engine.py` 的相关实现并说明限制，不自行创造字段或能力。仓库不可用时只能提供注明未校验的草稿，不能声称配置已通过校验。
 

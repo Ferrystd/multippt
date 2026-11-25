@@ -62,7 +62,7 @@ python -m venv .venv
 
 ## 配置编写技能
 
-[multippt-config](skills/multippt-config/SKILL.md) 提供演出 YAML 的编写和审查指引，可将整个 `skills/multippt-config` 目录复制到 Codex 的个人技能目录后使用。动画组播放后的续页应在 PPT 内完成，不能用 `gotoSlide` 或固定等待替代动画完成；配置只负责所需联动。
+[multippt-config](.agents/skills/multippt-config/SKILL.md) 提供演出 YAML 的编写和审查指引。在 Codex 中打开本项目后，可调用 `$multippt-config`。动画组播放后的续页由 PPT 内部完成，演出配置负责联动。
 
 ## 测试与许可
 
